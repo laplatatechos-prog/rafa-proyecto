@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<title>Proyecto Techos de Santino</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: una columna de "obra" — cabecera de chapa acanalada, reglas de oro, y fases con pasos tildables */
+:root{
+  --bg:#eef1f2; --surface:#ffffff; --surface-2:#e4e9eb; --fg:#1d2529; --muted:#56646b; --line:#cbd4d8;
+  --accent:#b4501c; --accent-ink:#ffffff; --accent-soft:#f6e3d8;
+  --ok:#2e7d4f; --ok-soft:#dcefe3; --warn:#8a5a00; --warn-soft:#fbefd3; --bad:#a3302a; --bad-soft:#f8dedb;
+  --chapa-a:#c9d2d6; --chapa-b:#aab6bc;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141a1d; --surface:#1d2529; --surface-2:#253035; --fg:#e7ecee; --muted:#9aa8ae; --line:#34424a;
+  --accent:#e0743a; --accent-ink:#1a0f08; --accent-soft:#3a2418;
+  --ok:#6cc48f; --ok-soft:#1c3327; --warn:#e6b450; --warn-soft:#3a2f14; --bad:#ef8a83; --bad-soft:#3d1f1d;
+  --chapa-a:#2b363c; --chapa-b:#222b30; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141a1d; --surface:#1d2529; --surface-2:#253035; --fg:#e7ecee; --muted:#9aa8ae; --line:#34424a;
+  --accent:#e0743a; --accent-ink:#1a0f08; --accent-soft:#3a2418;
+  --ok:#6cc48f; --ok-soft:#1c3327; --warn:#e6b450; --warn-soft:#3a2f14; --bad:#ef8a83; --bad-soft:#3d1f1d;
+  --chapa-a:#2b363c; --chapa-b:#222b30; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.chapa{height:22px;background:repeating-linear-gradient(90deg,var(--chapa-a) 0 9px,var(--chapa-b) 9px 18px);border-bottom:3px solid var(--accent)}
+header.top{padding-block:28px 18px;display:grid;gap:10px}
+.eyebrow{font-family:var(--f-display);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,6vw,42px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:800;font-size:22px;margin:0;text-wrap:balance}
+h3{font-family:var(--f-display);font-weight:700;font-size:17px;margin:0;text-wrap:balance}
+p{margin:0}
+.lead{color:var(--muted);max-width:62ch}
+.status{font-size:13px;color:var(--muted)}
+.status b{color:var(--fg)}
+.progress{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line);display:grid;gap:6px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.bar{height:12px;border-radius:6px;background:var(--surface-2);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--accent) 0 9px,color-mix(in srgb,var(--accent) 80%,#000) 9px 18px);transition:width .4s}
+.prow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;font-variant-numeric:tabular-nums}
+section.block{margin-top:26px;display:grid;gap:12px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:10px}
+.rules{counter-reset:r;list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rules li{counter-increment:r;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}
+.rules li::before{content:counter(r);font-family:var(--f-display);font-weight:800;background:var(--accent);color:var(--accent-ink);border-radius:6px;text-align:center;line-height:28px;height:28px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+input[type=text],textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+textarea{min-height:64px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+.fase{display:grid;gap:10px;margin-top:30px}
+.fase-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--fg);padding-bottom:6px}
+.fase-head .count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fase-intro{color:var(--muted);max-width:66ch}
+details.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.step[data-state="hecho"]{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+details.step[data-state="aprobado"]{border-color:var(--ok);background:color-mix(in srgb,var(--ok-soft) 45%,var(--surface))}
+details.step>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px}
+details.step>summary::-webkit-details-marker{display:none}
+.num{font-family:var(--f-display);font-weight:800;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:28px}
+.sum-main{min-width:0;display:grid;gap:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.chip.who-papa{background:var(--accent-soft);color:var(--accent)}
+.chip.st-hecho{background:var(--warn-soft);color:var(--warn)}
+.chip.st-aprobado{background:var(--ok-soft);color:var(--ok)}
+.chev{color:var(--muted);transition:transform .2s;font-size:18px}
+details[open]>summary .chev{transform:rotate(90deg)}
+.body{padding:0 14px 16px;display:grid;gap:12px;min-width:0}
+.why{background:var(--surface-2);border-radius:8px;padding:10px 12px;font-size:14px}
+.why b{font-family:var(--f-display)}
+.body ol,.body ul{margin:0;padding-left:22px;display:grid;gap:4px}
+.ojo{border-left:4px solid var(--warn);background:var(--warn-soft);padding:10px 12px;border-radius:0 8px 8px 0;font-size:14px}
+.alto{border-left:4px solid var(--bad);background:var(--bad-soft);padding:10px 12px;border-radius:0 8px 8px 0;font-size:14px}
+.listo{font-size:14px;color:var(--muted)}
+.listo b{color:var(--ok)}
+.tpl{position:relative;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:12px;white-space:pre-wrap;font-size:14px;overflow-wrap:anywhere}
+.tpl .copy{position:absolute;top:6px;right:6px}
+.btn{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.checks{display:flex;gap:10px;flex-wrap:wrap}
+.check{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600;font-size:14px;background:var(--bg)}
+.check input{width:18px;height:18px;accent-color:var(--ok)}
+.meta{font-size:12px;color:var(--muted)}
+.banner{font-size:13px;padding:8px 12px;border-radius:8px;background:var(--warn-soft);color:var(--warn)}
+a{color:var(--accent)}
+code,.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.92em;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+.filter{display:flex;gap:8px;flex-wrap:wrap}
+.filter .btn[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+footer{margin-top:40px;font-size:13px;color:var(--muted);display:grid;gap:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="chapa" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Programa de Santino · Empresa de techos nueva</div>
+    <h1 id="titulo">Armamos la empresa en Facebook, Instagram y WhatsApp</h1>
+    <p class="lead">Acá están todos los pasos, en orden. Vos (Santino) hacés cada paso <b>a mano</b>, lo tildás cuando lo terminás y escribís qué hiciste. Papá lo revisa y le pone su tilde. Abrí cada paso para ver el porqué, cómo se hace y cómo te das cuenta de que está listo.</p>
+    <p class="status" id="saveStatus">Cargando progreso…</p>
+  </header>
+
+  <div class="progress" aria-live="polite">
+    <div class="prow"><span><b id="pHechos">0</b> de <span id="pTotal">0</span> pasos hechos · <b id="pAprob">0</b> revisados por papá</span><span id="pPct">0%</span></div>
+    <div class="bar"><i id="pBar"></i></div>
+  </div>
+
+  <section class="block">
+    <h2>Las reglas de oro</h2>
+    <div class="panel">
+      <p>Antes de tocar nada, lean esto juntos. Salen de las Condiciones de Facebook, de WhatsApp Business y de las Políticas de páginas. Si se rompen, Meta puede cerrar las cuentas de nuevo.</p>
+      <ol class="rules">
+        <li><span><b>Todo con datos reales.</b> Cada cuenta personal es de una persona real, con el nombre que usa todos los días. Nada de cuentas a nombre de otra persona.</span></li>
+        <li><span><b>Una cuenta personal por persona, y no se presta.</b> Si otro tiene que ayudar con la página, se le da permiso desde la página. Las contraseñas no se comparten.</span></li>
+        <li><span><b>Todo a mano.</b> Nada de programas, bots, extensiones o apps que publiquen, sigan gente o respondan solas. Ninguna IA se conecta a las cuentas. Claude ayuda a pensar ideas y textos acá afuera, y Santino los escribe y los publica él.</span></li>
+        <li><span><b>Si Meta cierra una cuenta, se apela. No se crea otra.</b> Las Condiciones de Facebook (punto 3.1) dicen que si te deshabilitan la cuenta, no podés crear otra sin permiso. WhatsApp Business dice lo mismo para su cuenta.</span></li>
+        <li><span><b>Fotos y trabajos propios.</b> Solo fotos de obras que hizo la empresa. Nada de prometer cosas que no se hacen ni copiar el nombre o el logo de otra empresa.</span></li>
+        <li><span><b>Despacio, como una persona.</b> Nada de comprar seguidores o “me gusta”, ni mandar 100 solicitudes o mensajes en un día.</span></li>
+        <li><span><b>Las contraseñas no se escriben en esta página.</b> Van en el cuaderno de respaldos (paso 8), guardado en casa.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Datos de la empresa nueva</h2>
+    <div class="panel">
+      <p class="meta">Completalo cuando llegues a la Fase 2. Con estos datos se llenan solos los textos listos para copiar que hay en los pasos.</p>
+      <div class="form">
+        <label class="f" for="cfgNombre">Nombre de la empresa<input type="text" id="cfgNombre" placeholder="Ej.: (lo elegís en el paso 11)"></label>
+        <label class="f" for="cfgZona">Zona donde trabajan<input type="text" id="cfgZona" placeholder="Ej.: La Plata y alrededores"></label>
+        <label class="f" for="cfgWa">WhatsApp para clientes<input type="text" id="cfgWa" placeholder="Ej.: 221 555-1234"></label>
+        <label class="f" for="cfgServ">Servicios (separados por coma)<input type="text" id="cfgServ" placeholder="Ej.: membranas, chapa, tejas, canaletas"></label>
+      </div>
+      <div><button class="btn" id="cfgSave" type="button">Guardar datos</button> <span class="meta" id="cfgMsg"></span></div>
+    </div>
+  </section>
+
+  <div class="filter" role="group" aria-label="Mostrar pasos" style="margin-top:26px">
+    <button class="btn" type="button" data-f="todos" aria-pressed="true">Todos</button>
+    <button class="btn" type="button" data-f="pendientes" aria-pressed="false">Pendientes</button>
+    <button class="btn" type="button" data-f="santino" aria-pressed="false">Los de Santino</button>
+    <button class="btn" type="button" data-f="papa" aria-pressed="false">Los de papá</button>
+  </div>
+
+  <main id="fases"></main>
+
+  <footer>
+    <p>Fuentes que se usaron: Condiciones del servicio de Facebook (vigentes desde el 1/1/2025, punto 3.1 y 3.2), Condiciones de las páginas de Facebook, Condiciones de WhatsApp Business App (vigentes desde el 23/9/2026). Las pantallas de Facebook e Instagram cambian seguido: si un botón no está donde dice, buscalo con la lupa de configuración o preguntale a papá.</p>
+    <p>Para que Claude revise cómo vas: papá abre Claude y le pide “fijate el progreso de Santino en el Proyecto Techos”.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+// ---------- CONTENIDO ----------
+// who: "santino" | "papa" | "juntos"
+var FASES = [
+{ id:"f0", nombre:"Fase 0 · Antes de empezar", intro:"Esta fase la maneja papá. Sirve para no repetir lo que pasó con IMAS. Sin esto, no conviene arrancar la Fase 1.", pasos:[
+ {id:"p01", who:"juntos", t:"Leer juntos las reglas de oro",
+  why:"Las cuentas se cierran casi siempre por romper una regla sin saberlo. Si las entienden desde el principio, no pasa.",
+  steps:["Lean las 7 reglas de oro de arriba en voz alta.","Santino: explicale a papá con tus palabras la regla 3 (todo a mano) y la regla 4 (si cierran una cuenta, se apela).","Si algo no se entiende, anotalo abajo y lo preguntan."],
+  listo:"Santino puede explicar las 7 reglas sin mirar."},
+ {id:"p02", who:"papa", t:"Averiguar cómo quedaron las cuentas de IMAS",
+  why:"La decisión más importante de todo el proyecto depende de esto. No es lo mismo “tenemos miedo de que nos bloqueen” que “Meta deshabilitó la cuenta”.",
+  steps:["Entrar con tu cuenta de Facebook a <span class='mono'>facebook.com/accountquality</span> (Calidad de la cuenta). Ahí aparecen restricciones de la cuenta, de la página y de anuncios.","Revisar las notificaciones y el mail de Meta: buscar “deshabilitada”, “restringida” o “suspendida”.","Abrir Instagram de IMAS y ver si entra normal o muestra un cartel de cuenta deshabilitada.","Abrir WhatsApp Business del número de trabajo: ¿funciona normal?","Anotar abajo, una por una: perfil personal / página IMAS / cuenta publicitaria / Instagram / WhatsApp → normal, restringida o deshabilitada."],
+  ojo:"Esto define el resto. Si tu <b>perfil personal</b> o la cuenta de WhatsApp fueron deshabilitados por Meta, las condiciones dicen que no podés crear otro sin permiso. Ahí el camino es el paso 3 (apelar), no una cuenta nueva.",
+  listo:"Está escrita abajo la lista con el estado de las 5 cosas."},
+ {id:"p03", who:"papa", t:"Si algo está deshabilitado: apelar primero",
+  why:"Apelar es la única forma permitida de recuperar algo cerrado. Crear cuentas nuevas para esquivar un cierre Meta lo llama “evadir la aplicación de normas” y suele terminar con todo cerrado otra vez, incluida la página nueva.",
+  steps:["Facebook: desde el aviso de cuenta deshabilitada o desde Calidad de la cuenta, tocar “Solicitar revisión”. El plazo para pedirla es limitado (suele ser de 180 días), así que no lo dejes pasar.","Instagram: en la pantalla de cuenta deshabilitada, tocar “Apelar” y seguir los pasos (a veces piden una selfie en video).","WhatsApp: en la app, la pantalla de cuenta suspendida tiene “Solicitar revisión”.","Explicar con calma y la verdad: que se usaron herramientas automáticas, que ya no se usan y que todo se va a manejar a mano.","Guardar capturas de pantalla de la apelación en el cuaderno de respaldos."],
+  listo:"Apelación enviada (con fecha anotada abajo), o en el paso 2 no apareció nada deshabilitado."},
+ {id:"p04", who:"papa", t:"Decidir quién es el dueño y quién administra",
+  why:"Meta exige personas reales. Facebook pide 13 años como mínimo; WhatsApp Business pide que el titular tenga 18 o más. Por eso el dueño es un adulto y Santino es el que hace el trabajo con su propio permiso.",
+  steps:["Dueño de todo (mail, chip, WhatsApp Business, tarjeta): un adulto real que trabaja en la empresa, con su propio nombre.","Administrador de la página: el dueño, con su propio perfil de Facebook.","Santino: si tiene 13 o más, usa <b>su propio</b> perfil y el dueño lo agrega como administrador o editor de la página (paso 19). Si es menor de 13, ayuda al lado del dueño, en la compu del dueño.","Anotar abajo los nombres: dueño, administrador, ayudante."],
+  alto:"Si el perfil personal de papá está deshabilitado, papá <b>no</b> crea otro perfil. Las opciones son: esperar la apelación, o que otro adulto de la familia que de verdad trabaja en la empresa sea el administrador con su propio perfil. Usar el nombre de alguien que no participa, o una tarjeta o un chip a nombre de otra persona para esconder quién está detrás, va contra las reglas y es justo lo que Meta busca.",
+  listo:"Los tres roles tienen nombre de persona real escrito abajo."}
+]},
+{ id:"f1", nombre:"Fase 1 · Herramientas", intro:"Mail, teléfono, seguridad y respaldos. Todo a nombre del dueño que eligieron en el paso 4.", pasos:[
+ {id:"p05", who:"santino", t:"Crear el mail nuevo de la empresa",
+  why:"El mail es la llave de todo: con él se recuperan las cuentas. Uno solo para la empresa, que no se use para otra cosa.",
+  steps:["Con el dueño al lado, entrar a <span class='mono'>accounts.google.com/signup</span>.","Elegir “Para mi trabajo o mi empresa”.","Nombre y fecha de nacimiento: los <b>reales del dueño</b>.","Dirección: algo con el nombre de la empresa, por ejemplo <span class='mono'>nombretechos@gmail.com</span>. Si está ocupado, probar con la zona: <span class='mono'>nombretechoslaplata</span>.","La contraseña la escribe el dueño y la anota en el cuaderno de respaldos, no acá."],
+  ojo:"Si el nombre de la empresa todavía no está decidido, hacé primero el paso 11 y volvé.",
+  listo:"Podés entrar al mail nuevo y mandarte un mail de prueba a vos mismo."},
+ {id:"p06", who:"santino", t:"Poner seguro el mail",
+  why:"Si alguien entra al mail, entra a Facebook e Instagram. La verificación en 2 pasos pide un código del teléfono además de la contraseña.",
+  steps:["En el mail: foto de perfil (arriba a la derecha) → Gestionar tu cuenta de Google → Seguridad.","Agregar teléfono de recuperación: el chip nuevo del paso 7 (o el del dueño mientras tanto).","Agregar mail de recuperación: el mail personal del dueño.","Activar “Verificación en 2 pasos”.","En la misma pantalla, “Códigos de respaldo” → generarlos e imprimirlos o copiarlos al cuaderno."],
+  listo:"En Seguridad aparece “Verificación en 2 pasos: activada” y los códigos están en el cuaderno."},
+ {id:"p07", who:"papa", t:"Conseguir el chip nuevo",
+  why:"Facebook, Instagram y Google mandan códigos por SMS. Un número propio de la empresa separa lo personal de lo del trabajo.",
+  steps:["Comprar un chip prepago (Personal, Claro o Movistar) en un kiosco o local de la compañía.","Registrarlo con el DNI del dueño. En Argentina las líneas prepagas se registran a nombre del titular.","Ponerlo en un celular viejo o en el segundo lugar de un celular doble chip.","Cargarle saldo cada tanto: si una línea prepaga no se usa por meses, la compañía la puede dar de baja y se pierde el número de verificación.","Anotar el número en el cuaderno."],
+  listo:"El chip recibe un SMS de prueba."},
+ {id:"p08", who:"santino", t:"Armar el cuaderno de respaldos",
+  why:"Si se pierde una contraseña o se rompe un celular, el cuaderno salva la empresa. Por eso se guarda en papel, en casa.",
+  steps:["Conseguir un cuaderno solo para esto y guardarlo en un cajón (no en la mochila).","Primera hoja: quién es dueño, administrador y ayudante (del paso 4).","Una hoja por cuenta: Gmail, chip, Facebook, Instagram, WhatsApp Business. En cada una: usuario o número, fecha de creación, mail y teléfono de recuperación, códigos de respaldo.","Las contraseñas las escribe el dueño, a mano.","Opcional: en vez del cuaderno, un gestor de contraseñas como Bitwarden (gratis), con la clave maestra en el cuaderno."],
+  alto:"Nunca escribas contraseñas ni códigos en esta página ni se los mandes a nadie por chat, ni siquiera a Claude.",
+  listo:"El cuaderno tiene las hojas armadas y papá sabe dónde está."},
+ {id:"p09", who:"papa", t:"La tarjeta (solo para publicidad, puede esperar)",
+  why:"Para tener la página, Instagram y WhatsApp no hace falta tarjeta. Solo se usa si algún día pagan anuncios (paso 35).",
+  steps:["Si la usan, que sea del dueño de la empresa, a su propio nombre. Tener otra tarjeta a tu nombre no es un problema en sí.","Si la cuenta publicitaria de IMAS o tu perfil quedaron restringidos (paso 2), una tarjeta a tu nombre igual te conecta con esa restricción, aunque sea nueva. Primero se resuelve la apelación.","No pedir una tarjeta a nombre de otra persona para que Meta “no se dé cuenta”: eso sí es evadir las reglas."],
+  listo:"Decidido y anotado: qué tarjeta y cuándo (o “más adelante”)."}
+]},
+{ id:"f2", nombre:"Fase 2 · La marca", intro:"Esta fase es de Santino. Acá se decide cómo se va a llamar la empresa y cómo se va a ver.", pasos:[
+ {id:"p10", who:"santino", t:"Juntar la información de la empresa",
+  why:"Un cliente quiere saber tres cosas rápido: qué hacen, dónde trabajan y cómo los contacta. Todo lo demás sale de acá.",
+  steps:["Preguntale a papá y anotá: qué servicios hacen (membranas, chapa, tejas, canaletas, zinguería, impermeabilización, reparaciones…).","Zona: en qué barrios o ciudades trabajan.","Horario de atención.","Años de experiencia y cuántas obras más o menos.","Fotos: juntá en una carpeta de la compu 20 fotos de obras <b>reales</b> de la empresa (antes, durante y después). Borrá las que se vea la cara de un cliente o el número de una casa.","Completá el cuadro “Datos de la empresa nueva” de arriba."],
+  listo:"El cuadro de datos de arriba está completo y hay una carpeta con 20 fotos."},
+ {id:"p11", who:"santino", t:"Elegir el nombre",
+  why:"El nombre tiene que ser fácil de decir por teléfono, no puede ser igual al de otra empresa y tiene que estar libre en Instagram y Gmail.",
+  steps:["Escribí 5 ideas abajo, en la nota.","Para cada una, buscá en Google, en Instagram y en Facebook. Si ya hay otra empresa con ese nombre, descartala.","Buscá también en el buscador de marcas del INPI (Instituto Nacional de la Propiedad Industrial).","Probá si el usuario está libre en Instagram y como mail de Gmail.","Elegí con papá y escribilo en el cuadro de datos de arriba."],
+  ojo:"Las reglas de Páginas de Facebook dicen que el nombre tiene que reflejar de qué es la página y no puede ser solo una palabra genérica (“Techos” solo, no). Sobre parecerse a IMAS: si la empresa es la misma gente y el cambio de nombre es para que los clientes los reconozcan, está bien. Si IMAS fue deshabilitada y el nombre parecido es para volver a aparecer sin que Meta lo note, no: hablalo con papá (paso 2 y 3).",
+  listo:"Hay un nombre elegido, escrito arriba, y nadie más lo usa."},
+ {id:"p12", who:"santino", t:"Hacer el logo",
+  why:"El logo se ve chiquito, redondo, en el celular. Tiene que leerse en un círculo del tamaño de una uña.",
+  steps:["Entrar a Canva (canva.com) con el mail de la empresa.","Crear un diseño de 1080 × 1080 píxeles.","Máximo 2 colores y una letra gruesa. Un dibujo simple de techo a dos aguas sirve.","No usar logos ni dibujos de otras marcas.","Descargar en PNG. Probar: achicarlo en la pantalla hasta que sea del tamaño de una moneda. ¿Se lee?"],
+  listo:"Hay un logo PNG de 1080 × 1080 que se entiende chiquito, y papá lo aprobó."},
+ {id:"p13", who:"santino", t:"Hacer la portada de Facebook",
+  why:"La portada es lo primero que se ve grande en la página. Sirve de cartel de obra.",
+  steps:["En Canva, diseño de 1640 × 624 píxeles (es el doble de 820 × 312, así se ve nítida).","Poner: nombre, qué hacen (en 4 o 5 palabras), zona y WhatsApp.","Usar de fondo una foto real de una obra terminada.","Dejar libre la esquina de abajo a la izquierda: ahí va encima la foto de perfil en la computadora."],
+  listo:"Portada descargada en PNG o JPG."},
+ {id:"p14", who:"santino", t:"Escribir los textos de presentación",
+  why:"Facebook deja 255 letras en la presentación de la página; Instagram, 150 en la biografía. Hay que decir mucho en poco.",
+  steps:["Copiá el texto base de abajo (ya tiene tus datos) y cambialo con tus palabras.","Contá las letras: Facebook hasta 255, Instagram hasta 150.","Leéselo a papá y corregí lo que no sea verdad."],
+  tpl:[ {t:"Presentación para Facebook (hasta 255 letras)", x:"{NOMBRE}: trabajos de techos en {ZONA}. {SERVICIOS}. Presupuesto sin cargo. Escribinos por WhatsApp al {WA}."},
+        {t:"Biografía de Instagram (hasta 150 letras)", x:"Techos en {ZONA} 🏠\n{SERVICIOS}\nPresupuestos por WhatsApp 👇"} ],
+  listo:"Los dos textos están listos y entran en el límite."}
+]},
+{ id:"f3", nombre:"Fase 3 · Página de Facebook", intro:"Se crea desde el perfil personal del administrador (paso 4). Hacelo en la compu, con el administrador al lado.", pasos:[
+ {id:"p15", who:"juntos", t:"Revisar el perfil personal del administrador",
+  why:"Una página siempre cuelga de una persona real. Si el perfil está en regla y es viejo, mejor.",
+  steps:["Si el administrador ya tiene perfil y en el paso 2 salió todo normal: usar ese.","Si no tiene: crearlo en facebook.com con su nombre real, su fecha de nacimiento real y una foto donde se le vea la cara. Solo si nunca le deshabilitaron una cuenta.","Activar la autenticación en dos pasos: Configuración → Centro de cuentas → Contraseña y seguridad → Autenticación en dos pasos.","Un perfil recién hecho: usalo normal unos días antes de crear la página (poner foto, algún amigo de la familia)."],
+  listo:"El perfil del administrador tiene la autenticación en dos pasos activada."},
+ {id:"p16", who:"santino", t:"Crear la página",
+  why:"Este es el momento grande. Hacelo con calma y revisando cada dato antes de tocar “Crear”.",
+  steps:["En Facebook: Menú (los cuadraditos o las tres rayas) → Páginas → Crear nueva página (o “Crear perfil público”).","Nombre: el elegido en el paso 11, escrito exacto.","Categoría: escribí “techos” y elegí la que corresponda (por ejemplo “Servicio de techado” o “Contratista”). Podés poner hasta 3.","Presentación: el texto del paso 14.","Tocar Crear."],
+  listo:"La página existe y aparece con su nombre."},
+ {id:"p17", who:"santino", t:"Completar la página",
+  why:"Una página completa genera confianza en los clientes y en Facebook. Una página vacía parece falsa.",
+  steps:["Foto de perfil: el logo del paso 12.","Foto de portada: la del paso 13.","Información de contacto: el WhatsApp, el mail de la empresa.","Ubicación: si no atienden en un local, elegir “área de servicio” y poner la zona (no la dirección de casa).","Horario de atención.","Nombre de usuario (el @): igual que en Instagram, por ejemplo <span class='mono'>@nombretechos</span>."],
+  listo:"Mirando la página como visitante, se ve qué hacen, dónde y cómo contactarlos."},
+ {id:"p18", who:"santino", t:"Agregar el botón de contacto",
+  why:"El botón azul grande lleva al cliente directo a escribir. Es lo que más trabajos trae.",
+  steps:["En la página: Agregar botón (o Editar botón de acción).","Elegir “Enviar mensaje de WhatsApp” si en el paso 25 decidieron conectar WhatsApp. Si no, elegir “Enviar mensaje” (llega al Messenger de la página).","Probarlo desde el celular de papá."],
+  listo:"Tocando el botón desde otro celular, se abre el chat."},
+ {id:"p19", who:"papa", t:"Dar permiso a Santino (sin pasar contraseñas)",
+  why:"La regla 2: nadie entra con la cuenta de otro. Facebook tiene un lugar para dar permiso a cada persona.",
+  steps:["Entrar a la página como administrador → Configuración → Acceso a la página (o “Configuración de la página” → “Personas con acceso”).","Agregar nuevo → buscar el perfil de Santino (si tiene 13 o más).","Darle acceso con permisos de contenido y mensajes. El control total queda en el dueño.","Santino acepta la invitación desde su perfil."],
+  listo:"Santino ve la página desde su propio perfil."},
+ {id:"p20", who:"santino", t:"Revisar la seguridad de la página",
+  why:"Se revisa una vez al principio y después cada semana (paso 34).",
+  steps:["Entrar a Calidad de la cuenta (<span class='mono'>facebook.com/accountquality</span>) y mirar que la página aparezca sin problemas.","Revisar quiénes tienen acceso: solo las personas del paso 4.","Anotar en el cuaderno: nombre de la página, @usuario y fecha."],
+  listo:"Calidad de la cuenta no muestra avisos."}
+]},
+{ id:"f4", nombre:"Fase 4 · Instagram", intro:"Instagram se arma después de la página, para poder conectarlos.", pasos:[
+ {id:"p21", who:"santino", t:"Crear la cuenta de Instagram",
+  why:"Instagram es donde más se ven las fotos de los trabajos.",
+  steps:["En el celular de la empresa, bajar Instagram (la oficial, del Play Store o App Store).","Crear cuenta nueva con el <b>mail de la empresa</b>.","Usuario: el mismo @ que en Facebook.","Nombre: el de la empresa.","Fecha de nacimiento: la del dueño.","Contraseña al cuaderno."],
+  listo:"Podés entrar a la cuenta nueva."},
+ {id:"p22", who:"santino", t:"Pasarla a cuenta profesional de empresa",
+  why:"Una cuenta de empresa muestra botones de contacto y estadísticas de quién la mira.",
+  steps:["Perfil → las tres rayas → Configuración → Tipo de cuenta y herramientas → Cambiar a cuenta profesional.","Elegir la categoría (por ejemplo “Contratista” o “Servicio de techado”).","Elegir “Empresa”.","Mostrar la categoría en el perfil: sí."],
+  listo:"Abajo del nombre aparece la categoría."},
+ {id:"p23", who:"juntos", t:"Conectar Instagram con la página de Facebook",
+  why:"Así los mensajes y las estadísticas se ven juntos en Meta Business Suite y la página e Instagram quedan como una misma empresa.",
+  steps:["En Instagram: Configuración → Centro de cuentas → Agregar cuentas.","Entrar con el perfil del administrador de la página.","Elegir la página de la empresa para conectar."],
+  ojo:"Conectá solo la página nueva. Nada de conectar cuentas viejas de IMAS.",
+  listo:"En la página de Facebook, en Configuración, aparece la cuenta de Instagram vinculada."},
+ {id:"p24", who:"santino", t:"Completar el perfil de Instagram",
+  why:"Igual que en Facebook: perfil completo = confianza.",
+  steps:["Foto: el logo.","Biografía: el texto del paso 14.","Enlace: el link de WhatsApp del paso 29.","Botones de contacto: WhatsApp o teléfono, y el mail.","Historias destacadas: crear 4 círculos: Trabajos, Antes y después, Zona, Contacto."],
+  listo:"El perfil está completo y el link abre WhatsApp."}
+]},
+{ id:"f5", nombre:"Fase 5 · WhatsApp", intro:"El WhatsApp de trabajo es lo más valioso: ahí están los clientes. Por eso se decide con cuidado.", pasos:[
+ {id:"p25", who:"papa", t:"Decidir qué número va en la empresa nueva",
+  why:"Un número de WhatsApp Business solo se puede conectar a una página por vez. Para pasarlo a la nueva hay que desconectarlo de IMAS. Y si se conecta, Meta une las dos empresas.",
+  steps:["Si en el paso 2 todo salió normal (nada deshabilitado): pueden usar el mismo WhatsApp de trabajo. Desconectarlo de la página de IMAS (en la página vieja: Configuración → WhatsApp → Desconectar) y después conectarlo a la nueva. Los clientes siguen escribiendo al mismo número.","Si algo de IMAS está restringido o deshabilitado: conectar ese mismo número a la página nueva la une con lo restringido. Mejor esperar la apelación. Mientras tanto, se puede poner el número como texto en la página, o usar el chip nuevo para el WhatsApp de la empresa nueva.","Si el WhatsApp mismo está suspendido, las condiciones de WhatsApp Business dicen que no se crea otra cuenta de empresa sin permiso escrito: se apela.","Anotar abajo la decisión."],
+  listo:"Decisión escrita: qué número y si se conecta a la página o no."},
+ {id:"p26", who:"santino", t:"Completar el perfil de WhatsApp Business",
+  why:"Cuando un cliente nuevo escribe, ve este perfil antes de leer tu respuesta.",
+  steps:["En WhatsApp Business: Configuración → Herramientas para la empresa → Perfil de empresa.","Foto: el logo.","Nombre: el de la empresa.","Categoría: “Servicio de construcción” o la más parecida.","Descripción: el texto del paso 14.","Horario, mail, y links a Facebook e Instagram."],
+  listo:"Desde el celular de papá, al abrir el chat se ve el perfil completo."},
+ {id:"p27", who:"santino", t:"Mensajes automáticos de WhatsApp",
+  why:"Estos mensajes vienen dentro de la app de WhatsApp Business y están permitidos. No son un bot externo: los escribís vos una vez.",
+  steps:["Herramientas para la empresa → Mensaje de bienvenida → activar y pegar el texto de abajo.","Mensaje de ausencia → para fuera de horario.","Respuestas rápidas → una para pedir fotos del techo, con el atajo <span class='mono'>/fotos</span>."],
+  tpl:[ {t:"Bienvenida", x:"¡Hola! Gracias por escribir a {NOMBRE}. Trabajamos en {ZONA}. Contanos qué le pasa a tu techo y, si podés, mandanos fotos. Te respondemos a la brevedad."},
+        {t:"Ausencia", x:"Hola, ahora estamos fuera de horario. Mañana a primera hora te respondemos. Si querés, dejanos fotos del techo y la dirección aproximada."},
+        {t:"Respuesta rápida /fotos", x:"Para pasarte un presupuesto necesitamos: 1) fotos del techo de lejos y de cerca, 2) medida aproximada, 3) barrio. ¡Gracias!"} ],
+  listo:"Desde otro celular, al escribir por primera vez llega la bienvenida."},
+ {id:"p28", who:"santino", t:"Catálogo de servicios (opcional)",
+  why:"El catálogo muestra los servicios con fotos, como una vidriera.",
+  steps:["Herramientas para la empresa → Catálogo → Agregar artículo.","Un artículo por servicio: foto real, nombre (por ejemplo “Membrana líquida”) y descripción corta.","Precio: dejarlo vacío o poner “a presupuestar”."],
+  listo:"Hay al menos 3 servicios cargados, o decidieron no usarlo."},
+ {id:"p29", who:"santino", t:"Armar el link de WhatsApp",
+  why:"Un link que abre el chat directo sirve para Instagram, tarjetas y cualquier lado.",
+  steps:["El formato es <span class='mono'>https://wa.me/549</span> + código de área sin el 0 + número sin el 15.","Ejemplo: 0221 15 555-1234 → <span class='mono'>https://wa.me/5492215551234</span>.","Probalo en el navegador del celular.","Copialo en la biografía de Instagram (paso 24)."],
+  listo:"El link abre el chat del número correcto."}
+]},
+{ id:"f6", nombre:"Fase 6 · Primeras publicaciones", intro:"Todo se publica a mano, desde la app oficial o desde Meta Business Suite. Claude puede ayudar a pensar ideas; Santino elige, escribe y toca “Publicar”.", pasos:[
+ {id:"p30", who:"santino", t:"Planear las primeras 2 semanas",
+  why:"Publicar poco pero seguido es mejor que 20 fotos el primer día. Así se comporta una empresa de verdad.",
+  steps:["3 publicaciones por semana, por ejemplo lunes, miércoles y viernes.","Ideas: 1) presentación de la empresa, 2) un antes y después, 3) un consejo (“por qué se llueve un techo”), 4) una obra en proceso, 5) la zona donde trabajan, 6) cómo pedir presupuesto.","Escribí en la nota qué vas a subir cada día."],
+  listo:"Hay 6 publicaciones planeadas con día."},
+ {id:"p31", who:"santino", t:"Publicar la primera: presentación",
+  why:"La primera publicación le cuenta a la gente quiénes son.",
+  steps:["Elegir la mejor foto de una obra terminada.","Copiar el texto de abajo y cambiarlo con tus palabras.","Publicar en Facebook y en Instagram."],
+  tpl:[ {t:"Primera publicación", x:"¡Hola! Somos {NOMBRE} 👷\nHacemos {SERVICIOS} en {ZONA}.\nEsta es una de nuestras últimas obras.\n¿Tu techo necesita una mano? Escribinos al {WA} y te pasamos presupuesto sin cargo."} ],
+  listo:"La publicación está en Facebook e Instagram."},
+ {id:"p32", who:"santino", t:"Las reglas para publicar",
+  why:"Así se cuida que Meta vea una persona real atrás de las cuentas.",
+  steps:["Publicar de a una y desde la app oficial o Meta Business Suite. Nada de páginas o apps que publiquen por vos.","No seguir, dar me gusta ni mandar mensajes en masa.","No poner 30 hashtags: con 3 a 5 alcanza (#techos #membranas #laplata).","No usar fotos de internet.","Si Meta te muestra un aviso, no lo cierres: sacale captura y avisale a papá."],
+  listo:"Santino puede decir las 5 reglas sin mirar."},
+ {id:"p33", who:"santino", t:"Responder mensajes y comentarios",
+  why:"Un cliente que no recibe respuesta en el día llama a otro techista.",
+  steps:["Revisar mensajes en la mañana y en la tarde (Meta Business Suite junta Facebook e Instagram).","Responder con educación, aunque el comentario sea feo.","Si piden precio: pedir fotos y pasarle el chat a papá."],
+  listo:"Una semana entera sin mensajes sin responder."}
+]},
+{ id:"f7", nombre:"Fase 7 · Cuidar las cuentas", intro:"Lo que se hace todas las semanas, y la publicidad para más adelante.", pasos:[
+ {id:"p34", who:"santino", t:"Chequeo semanal (todos los domingos)",
+  why:"Detectar un problema temprano es la mejor forma de no perder la cuenta.",
+  steps:["Calidad de la cuenta: ¿algún aviso?","Notificaciones de Facebook, Instagram y mail de la empresa: ¿algo de Meta?","¿Quiénes tienen acceso a la página? Solo los del paso 4.","¿El chip tiene saldo?","¿Algo cambió que haya que anotar en el cuaderno?","Escribir en la nota la fecha del último chequeo."],
+  listo:"Hay una fecha de chequeo de esta semana en la nota."},
+ {id:"p35", who:"papa", t:"Publicidad paga (más adelante)",
+  why:"Los anuncios traen clientes nuevos, pero solo conviene cuando las cuentas tienen algunas semanas de uso normal y nada pendiente con Meta.",
+  steps:["Esperar al menos un mes de publicaciones normales.","Confirmar que no haya ninguna restricción pendiente de IMAS ni del dueño (paso 2 y 3).","En Meta Business Suite → Anuncios: empezar con un presupuesto chico y una zona chica.","Tarjeta: la del dueño (paso 9).","Texto del anuncio: solo cosas verdaderas. Nada de “el más barato” o “garantía de por vida” si no es así."],
+  listo:"Primer anuncio aprobado por Meta, o decidido que todavía no."}
+]}
+];
+
+// ---------- ESTADO ----------
+var state = { pasos:{}, cfg:{nombre:"",zona:"",wa:"",serv:""} };
+var db = null, mode = "local", LS = "techos-santino-v1";
+var filtro = "todos";
+var openSet = {};
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function fill(x){
+  var c=state.cfg;
+  return x.replace(/\{NOMBRE\}/g,c.nombre||"[nombre de la empresa]")
+          .replace(/\{ZONA\}/g,c.zona||"[zona]")
+          .replace(/\{WA\}/g,c.wa||"[WhatsApp]")
+          .replace(/\{SERVICIOS\}/g,c.serv?c.serv.charAt(0).toUpperCase()+c.serv.slice(1):"[servicios]");
+}
+function allPasos(){var a=[];FASES.forEach(function(f){f.pasos.forEach(function(p){a.push(p);});});return a;}
+function st(id){return state.pasos[id]||{};}
+function stepState(id){var s=st(id);return s.aprobado?"aprobado":(s.hecho?"hecho":"pendiente");}
+function whoLabel(w){return w==="papa"?"Papá":(w==="juntos"?"Juntos":"Santino");}
+function fecha(iso){try{var d=new Date(iso);return d.toLocaleDateString("es-AR",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});}catch(e){return "";}}
+
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+function loadLocal(){try{var j=JSON.parse(localStorage.getItem(LS)||"null");if(j){state.pasos=j.pasos||{};state.cfg=Object.assign(state.cfg,j.cfg||{});}}catch(e){}}
+
+function writePaso(id,patch){
+  var cur=Object.assign({},st(id),patch,{actualizado:new Date().toISOString()});
+  state.pasos[id]=cur;
+  if(mode==="db"&&db){
+    db.collection("pasos").doc(id).set(cur).then(function(){setStatus();}).catch(function(e){showErr(e);});
+  } else saveLocal();
+  renderProgress(); updateStep(id);
+}
+function writeCfg(){
+  if(mode==="db"&&db){
+    db.doc("config/marca").set(state.cfg).then(function(){msg("Guardado.");}).catch(function(e){showErr(e);});
+  } else {saveLocal();msg("Guardado en esta compu.");}
+  renderAll();
+}
+function msg(t){var m=document.getElementById("cfgMsg");m.textContent=t;setTimeout(function(){m.textContent="";},2500);}
+function showErr(e){var s=document.getElementById("saveStatus");s.textContent="No se pudo guardar el último cambio ("+(e&&e.code||"error")+"). Revisá la conexión y probá de nuevo.";}
+function setStatus(){
+  var s=document.getElementById("saveStatus");
+  if(mode==="db") s.innerHTML="Se guarda en línea: papá, Santino y Claude ven el mismo progreso.";
+  else s.innerHTML="<span class='banner'>Guardando solo en esta computadora. Para compartir el progreso, abrí la versión de Claude.</span>";
+}
+
+// ---------- RENDER ----------
+function stepHTML(p,n){
+  var s=st(p.id), ss=stepState(p.id);
+  var h='<details class="step" id="'+p.id+'" data-state="'+ss+'" data-who="'+p.who+'"'+(openSet[p.id]?" open":"")+'>';
+  h+='<summary><span class="num">'+String(n).padStart(2,"0")+'</span><span class="sum-main"><h3>'+esc(p.t)+'</h3><span class="chips"><span class="chip'+(p.who==="papa"?" who-papa":"")+'">'+whoLabel(p.who)+'</span>'
+    +(ss==="aprobado"?'<span class="chip st-aprobado">Revisado ✓</span>':ss==="hecho"?'<span class="chip st-hecho">Hecho, falta revisar</span>':'')+'</span></span><span class="chev" aria-hidden="true">›</span></summary>';
+  h+='<div class="body">';
+  h+='<p class="why"><b>¿Por qué?</b> '+p.why+'</p>';
+  h+='<ol>'+p.steps.map(function(x){return "<li>"+x+"</li>";}).join("")+'</ol>';
+  if(p.tpl) p.tpl.forEach(function(t,i){h+='<div><p class="meta" style="margin-bottom:4px"><b>'+esc(t.t)+'</b></p><div class="tpl"><button class="btn copy" type="button" data-copy="'+p.id+'-'+i+'">Copiar</button><span id="tpl-'+p.id+'-'+i+'">'+esc(fill(t.x))+'</span></div></div>';});
+  if(p.ojo) h+='<p class="ojo"><b>Ojo:</b> '+p.ojo+'</p>';
+  if(p.alto) h+='<p class="alto"><b>Importante:</b> '+p.alto+'</p>';
+  h+='<p class="listo"><b>¿Cómo sé que está listo?</b> '+esc(p.listo)+'</p>';
+  h+='<label class="f" for="nota-'+p.id+'">Qué hice / qué me quedó en duda<textarea id="nota-'+p.id+'" data-nota="'+p.id+'" placeholder="Escribí acá qué hiciste. Nada de contraseñas."></textarea></label>';
+  h+='<div class="checks"><label class="check"><input type="checkbox" data-hecho="'+p.id+'"'+(s.hecho?" checked":"")+'> Hecho (Santino)</label><label class="check"><input type="checkbox" data-aprob="'+p.id+'"'+(s.aprobado?" checked":"")+'> Revisado (Papá)</label></div>';
+  h+='<p class="meta" id="meta-'+p.id+'">'+(s.actualizado?"Último cambio: "+esc(fecha(s.actualizado)):"")+'</p>';
+  h+='</div></details>';
+  return h;
+}
+function visible(p){
+  if(filtro==="pendientes") return stepState(p.id)!=="aprobado";
+  if(filtro==="santino") return p.who!=="papa";
+  if(filtro==="papa") return p.who!=="santino";
+  return true;
+}
+function renderAll(){
+  // keep open state
+  document.querySelectorAll("details.step").forEach(function(d){openSet[d.id]=d.open;});
+  var ae=document.activeElement, aeId=ae&&ae.id, aeVal=ae&&ae.tagName==="TEXTAREA"?ae.value:null;
+  var n=0, h="";
+  FASES.forEach(function(f){
+    var tot=f.pasos.length, ok=f.pasos.filter(function(p){return stepState(p.id)==="aprobado";}).length;
+    var inner="";
+    f.pasos.forEach(function(p){n++; if(visible(p)) inner+=stepHTML(p,n);});
+    if(!inner) return;
+    h+='<section class="fase"><div class="fase-head"><h2>'+esc(f.nombre)+'</h2><span class="count">'+ok+' de '+tot+' revisados</span></div><p class="fase-intro">'+esc(f.intro)+'</p>'+inner+'</section>';
+  });
+  document.getElementById("fases").innerHTML=h||'<p class="panel">No quedan pasos con este filtro. ¡Bien!</p>';
+  document.querySelectorAll("textarea[data-nota]").forEach(function(t){t.value=st(t.dataset.nota).nota||"";});
+  if(aeVal!=null&&aeId){var back=document.getElementById(aeId); if(back){back.value=aeVal; back.focus();}}
+  var c=state.cfg;
+  ["Nombre","Zona","Wa","Serv"].forEach(function(k){var el=document.getElementById("cfg"+k);if(document.activeElement!==el) el.value=c[k.toLowerCase()]||"";});
+  document.getElementById("titulo").textContent=c.nombre?c.nombre+": la empresa en Facebook, Instagram y WhatsApp":"Armamos la empresa en Facebook, Instagram y WhatsApp";
+  renderProgress();
+}
+function updateStep(id){
+  var d=document.getElementById(id); if(!d) return;
+  var open=d.open, n=d.querySelector(".num").textContent;
+  var p=allPasos().filter(function(x){return x.id===id;})[0];
+  var ta=document.getElementById("nota-"+id), keep=ta?ta.value:null, focused=document.activeElement===ta;
+  var tmp=document.createElement("div"); openSet[id]=open; tmp.innerHTML=stepHTML(p,parseInt(n,10));
+  d.replaceWith(tmp.firstChild);
+  var nta=document.getElementById("nota-"+id); nta.value=keep!=null?keep:(st(id).nota||""); if(focused) nta.focus();
+}
+function renderProgress(){
+  var a=allPasos(), h=0, ap=0;
+  a.forEach(function(p){var s=stepState(p.id); if(s!=="pendiente") h++; if(s==="aprobado") ap++;});
+  document.getElementById("pHechos").textContent=h;
+  document.getElementById("pAprob").textContent=ap;
+  document.getElementById("pTotal").textContent=a.length;
+  var pct=Math.round(ap/a.length*100);
+  document.getElementById("pPct").textContent=pct+"% terminado";
+  document.getElementById("pBar").style.width=pct+"%";
+}
+
+// ---------- EVENTOS ----------
+document.addEventListener("change",function(e){
+  var t=e.target;
+  if(t.dataset.hecho){ var patch={hecho:t.checked}; if(!t.checked) patch.aprobado=false; writePaso(t.dataset.hecho,patch); }
+  else if(t.dataset.aprob){ var p2={aprobado:t.checked}; if(t.checked) p2.hecho=true; writePaso(t.dataset.aprob,p2); }
+});
+document.addEventListener("focusout",function(e){
+  var t=e.target;
+  if(t.dataset&&t.dataset.nota){ var id=t.dataset.nota; if((st(id).nota||"")!==t.value) writePaso(id,{nota:t.value}); }
+});
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.copy){
+    var el=document.getElementById("tpl-"+b.dataset.copy), txt=el.textContent;
+    var ok=function(){b.textContent="Copiado";setTimeout(function(){b.textContent="Copiar";},1500);};
+    try{ navigator.clipboard.writeText(txt).then(ok,function(){selectText(el);}); }catch(err){selectText(el);}
+  }
+  if(b.dataset.f){
+    filtro=b.dataset.f;
+    document.querySelectorAll("[data-f]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+    renderAll();
+  }
+  if(b.id==="cfgSave"){
+    state.cfg={nombre:document.getElementById("cfgNombre").value.trim(),zona:document.getElementById("cfgZona").value.trim(),wa:document.getElementById("cfgWa").value.trim(),serv:document.getElementById("cfgServ").value.trim()};
+    writeCfg();
+  }
+});
+function selectText(el){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r);}
+
+// ---------- ARRANQUE ----------
+loadLocal(); renderAll(); setStatus();
+if(window.claude&&typeof window.claude.use==="function"){
+  window.claude.use("db").then(function(d){
+    if(!d) return;
+    db=d; mode="db"; setStatus();
+    var timer=setTimeout(function(){document.getElementById("saveStatus").textContent="Tarda en cargar el progreso en línea. Si sigue así, recargá la página.";},10000);
+    db.collection("pasos").onSnapshot(function(snap){
+      clearTimeout(timer); var p={};
+      snap.docs.forEach(function(doc){p[doc.id]=doc.data()||{};});
+      state.pasos=p; renderAll(); setStatus();
+    },function(e){clearTimeout(timer);showErr(e);});
+    db.doc("config/marca").onSnapshot(function(s){ if(s.exists){state.cfg=Object.assign({nombre:"",zona:"",wa:"",serv:""},s.data()); renderAll();} },function(){});
+  }).catch(function(){});
+}
+})();
+</script>
+
+</body></html>
